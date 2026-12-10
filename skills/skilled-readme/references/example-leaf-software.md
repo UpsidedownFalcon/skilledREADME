@@ -2,25 +2,32 @@
 
 # gmlog
 
-A program for a computer that records the measurements of the greenhouse monitor to a file.
+A program that saves the greenhouse monitor's measurements to a file on your computer.
 
-- **Describes:** version `1.4.0`, commit `4c1e9a2` (branch `main`).
-- **Checked against:** `cli.py`, `reader.py` and `protocol.py` at commit `4c1e9a2`, 2026-03-02. Not checked: operation on macOS.
+**Commit:** `4c1e9a2`, checked 2026-03-02. Version `1.4.0`. Not checked: macOS.
 
-## Caveats
+## At a glance
 
-- `gmlog record` overwrites an output file that exists. It does not ask. Affects: users. Detail: "Commands".
-- The column `t` is the time since power-on of the monitor, not the time of day. Affects: software that reads the output file. Detail: "Output file".
-- `read_lines()` blocks until a line arrives. Affects: software that calls the library from a user-interface thread. Detail: "Functions".
+| Item | Value |
+| --- | --- |
+| Does | Records the monitor's serial log to CSV. Also usable as a Python library. |
+| Needs | Python 3.10 or later, `pyserial`, a USB-C cable |
+| Runs on | Linux and Windows. macOS not tested. |
+| Input | Serial log, 115200 baud |
+| Output | CSV, one row per measurement |
+| Not included | Plotting, live display |
 
 ## Use it
 
-1. Install Python 3.10 or later.
-2. In this folder, run `pip install .`
-3. Connect the greenhouse monitor with a USB-C cable.
-4. Run `gmlog ports`. It lists the serial ports.
-5. Run `gmlog record --port <port> --out log.csv`.
-6. To stop, push Ctrl+C. The file is complete after each line.
+1. In this folder, run `pip install .`
+2. Connect the greenhouse monitor with a USB-C cable.
+3. Run `gmlog ports` to list the serial ports.
+
+> [!CAUTION]
+> The next command replaces `log.csv` if it exists.
+
+4. Run `gmlog record --port <port> --out log.csv`.
+5. Press Ctrl+C to stop. The file is complete after each line.
 
 ## How it fits
 
@@ -35,46 +42,52 @@ flowchart LR
         CLI --> LIB
     end
     GM -->|"serial log, USB"| LIB
-    CLI -->|"one row for each line"| FILE
+    CLI -->|"one row per line"| FILE
     APP -->|"import gmlog"| LIB
 ```
 
-`gmlog` has no child units.
+No child units.
 
 ## Boundary
 
 | Interface | Direction | Carries | Specification | Connects to | Source |
 | --- | --- | --- | --- | --- | --- |
-| Serial port | In | Serial log of the firmware | 115200 baud, text lines | Greenhouse monitor J4 | The "Serial log format" section of the Greenhouse monitor README |
-| Commands | In | What the user wants | "Commands" below | The user | `cli.py` |
-| Output file | Out | Measurements | "Output file" below | Programs that read CSV | `cli.py` |
-| Functions | Both | Measurements as Python objects | "Functions" below | Programs that import `gmlog` | `reader.py` |
+| Serial port | In | Firmware's serial log | 115200 baud, text lines | Greenhouse monitor J4 | "Serial log format" in the Greenhouse monitor README |
+| Commands | In | What the user wants | "Commands" | The user | `cli.py` |
+| Output file | Out | Measurements | "Output file" | Programs that read CSV | `cli.py` |
+| Functions | Both | Measurements as Python objects | "Functions" | Programs that import `gmlog` | `reader.py` |
 
 ### Commands
 
 | Command | Arguments | Result | Exit code |
 | --- | --- | --- | --- |
-| `gmlog ports` | None | Prints one serial port on each line | 0 |
-| `gmlog record` | `--port <port>` (necessary), `--out <file>` (necessary), `--seconds <n>` (optional: stop after n seconds) | Writes the output file. Overwrites a file that exists. | 0 = stopped by the user or by `--seconds`. 2 = the port does not open. |
-| `gmlog check` | `--in <file>` | Prints the number of rows and the number of lines that are not valid | 0 = all lines valid. 1 = one or more lines not valid. |
+| `gmlog ports` | None | One serial port per line | 0 |
+| `gmlog record` | `--port <port>`, `--out <file>`, optional `--seconds <n>` | Writes the output file, replacing any existing file | 0 = stopped by user or `--seconds`. 2 = port does not open. |
+| `gmlog check` | `--in <file>` | Row count and count of invalid lines | 0 = all valid. 1 = some invalid. |
 
 Source: `cli.py`.
 
 ### Output file
 
-The file is CSV with a header row. The encoding is UTF-8. The columns are the fields of the serial log, in the same order and with the same units: `t`, `pod`, `temp`, `rh`, `soil`, `valve`.
+CSV with a header row, UTF-8. Columns are the serial log fields in the same order and units: `t`, `pod`, `temp`, `rh`, `soil`, `valve`. An invalid line is dropped with a warning on the console.
 
-`gmlog` drops a line that is not valid and prints a warning.
+> [!WARNING]
+> `t` is milliseconds since the monitor powered on. It is not the time of day.
+
+Source: `cli.py`, `protocol.py`.
 
 ### Functions
 
 | Function | Inputs | Output | Errors |
 | --- | --- | --- | --- |
 | `gmlog.list_ports()` | None | List of port names (`str`) | None |
-| `gmlog.read_lines(port, timeout_s=None)` | `port`: port name. `timeout_s`: seconds, or `None` to wait with no limit. | Iterator of `Measurement` | `PortError` if the port does not open. `TimeoutError` after `timeout_s` with no line. |
-| `gmlog.parse_line(text)` | One line of the serial log | `Measurement` | `ValueError` if the line is not valid |
+| `gmlog.read_lines(port, timeout_s=None)` | `port`: port name. `timeout_s`: seconds, or `None` for no limit. | Iterator of `Measurement` | `PortError`: port does not open. `TimeoutError`: no line within `timeout_s`. |
+| `gmlog.parse_line(text)` | One serial log line | `Measurement` | `ValueError`: invalid line |
 
-`Measurement` has the attributes `t` (`int`, ms), `pod` (`str`), `temp` (`float`, °C), `rh` (`int`, %), `soil` (`int`), `valve` (`bool`).
+> [!WARNING]
+> `read_lines()` blocks until a line arrives. Do not call it from a user-interface thread without `timeout_s`.
+
+`Measurement` attributes: `t` (`int`, ms), `pod` (`str`), `temp` (`float`, °C), `rh` (`int`, %), `soil` (`int`), `valve` (`bool`).
 
 Source: `reader.py`.
 
@@ -84,13 +97,13 @@ Source: `reader.py`.
 | --- | --- |
 | `cli.py` | The commands |
 | `reader.py` | Serial port and the functions |
-| `protocol.py` | Field definitions. A copy: the source is the firmware header file that the Greenhouse monitor README names. |
+| `protocol.py` | Field definitions. A copy: the source is the firmware header named in the Greenhouse monitor README. |
 | `tests` | Tests. Run `pytest`. |
 
 Decisions and constraints:
 
 - The only dependency is `pyserial`.
-- `gmlog` does not change the measurements. It writes what the firmware sends.
+- `gmlog` writes what the firmware sends, unchanged.
 
 ## Related
 

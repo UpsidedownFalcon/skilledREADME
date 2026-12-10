@@ -1,37 +1,47 @@
 <!--
-README template. Standard: README-STANDARD.md.
-Delete each comment and each section that has no content. Keep "Caveats": write "None." if there are none.
-Keep the section order. Do not put numbers in headings.
+README template. Standard: references/standard.md of the skilled-readme skill.
+Delete each comment and each section with no content.
+Keep the section order. No numbers in headings. Fragments in tables and bullets.
+Hazards and warnings have no section: each is an alert in the section it applies to.
 -->
 
-# <Name of the unit>
+# <Unit name>
 
-<One sentence: what the unit is and what it is for. No abbreviations. No part numbers.>
+<One natural sentence: what the unit is and what it is for. No abbreviations. No part numbers.>
 
-- **Describes:** <version of the unit: revision, version string, commit or date>
-- **Checked against:** <source files>, <their commit or date>, <date of this check>. Not checked: <items, or "nothing">.
+**Commit:** `<hash>`, checked <YYYY-MM-DD>. <Version name, if one exists.> <Not checked: what and why.> <Not committed: `paths`.>
 
-## Caveats
+## At a glance
 
-<!-- One line each. Safety caveats first. Include the caveats of each child that climb to this README. -->
+<!-- About six rows for the reader deciding whether this matters to them. Say what is not built or not included. -->
 
-- **Safety.** <Fact.> Affects: <readers or units>. Detail: <section of this README, or the README of the child unit>.
-- <Fact.> Affects: <readers or units>. Detail: <where>.
+| Item | Value |
+| --- | --- |
+| Does | <what it does> |
+| Size | <value and unit> |
+| Connects to | <neighbours> |
+| Needs | <supply, runtime, tools> |
+| In this folder | <what you get> |
+| Not included | <what a reader would assume is here> |
 
 ## Use it
 
-<!-- The shortest path to a result. Numbered steps for a procedure. A table for states. -->
+<!-- Shortest path to a result. An alert goes before the step it applies to. -->
 
 1. <Step.>
+
+> [!CAUTION]
+> <Hazard that applies to the next step.>
+
 2. <Step.>
 
-| <Input or state> | <What the unit does> | <What you see> |
+| <State or input> | <What the unit does> | <What you see> |
 | --- | --- | --- |
 | | | |
 
 ## How it fits
 
-<!-- One diagram: this unit, its neighbours, its direct children. Label each line with what it carries. -->
+<!-- This unit, its neighbours, its direct children. Label each line with what it carries. -->
 
 ```mermaid
 flowchart LR
@@ -42,39 +52,44 @@ flowchart LR
     N <-->|"what it carries"| A
 ```
 
-| Unit | What it is | Relation | Caveats | Described in |
+| Unit | What it is | Relation | Hazards, warnings | Described in |
 | --- | --- | --- | --- | --- |
-| <Child A> | <One line.> | <Connects to B / alternative to B / replaces B / made from B> | <Count, or "None"> | <This table / link to the child README> |
+| <Child A> | <fragment> | <connects to B / alternative to B / replaces B / made from B> | <**Each hazard in a few words.** Reader: N warnings (topics) / None> | <This table / link to child README> |
 
 ## Boundary
 
-<!-- All that crosses into or out of the unit. One row for each interface. -->
-
 | Interface | Direction | Carries | Specification | Connects to | Source |
 | --- | --- | --- | --- | --- | --- |
-| <Name> | <In / out / both> | <Signals, power, data, force> | <Levels, format, limits> | <Unit and interface on the other side> | `<file>` |
+| <name> | <In / Out / Both> | <signals, power, data, force> | <levels, format, limits> | <unit and interface on the other side> | `<file>` |
 
 ### <Interface name>
-
-<!-- A detail table for each interface that needs one. Name the source. State the basis of each value that is not from the source or a measurement: datasheet, simulation, calculation, not tested. -->
 
 | <Item> | <Value> | <Basis> |
 | --- | --- | --- |
 | | | |
 
+> [!WARNING]
+> <Warning about a row of the table above. Name the row.>
+
 Source: `<file>`.
+
+### Rules for <the other side>
+
+<!-- Constraints this unit puts on others. Stable IDs if source files refer to them. -->
+
+| ID | Rule |
+| --- | --- |
+| | |
 
 ### Shared boundaries
 
-<!-- Parent READMEs only. A boundary that two or more children share: a protocol, a cable, a file format. -->
+<!-- Parent READMEs only: what no single child defines. A protocol, a cable, a path through several units. -->
 
 ## Inside
 
-<!-- For the reader who changes the unit. Names only: no links to files that can move. -->
-
 | Path | Content |
 | --- | --- |
-| `<file or directory>` | <What it holds.> |
+| `<file or directory>` | <fragment> |
 
 Decisions and constraints:
 
@@ -82,5 +97,5 @@ Decisions and constraints:
 
 ## Related
 
-- Parent: [<name of the parent unit>](../README.md)
-- <Name of a plan, requirements document, decision log or research document, and where it is.>
+- Parent: [<parent unit>](../README.md)
+- <Plan, requirements, decision log or research document, by name.>
